@@ -16,7 +16,7 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
 
     @Query("""
         SELECT c FROM Contrato c JOIN c.aluno a JOIN c.empresa e
-        WHERE (:ra IS NULL OR a.ra = :ra)
+        WHERE (:ra IS NULL OR a.ra LIKE CONCAT('%', :ra, '%'))
           AND (:razaoSocial IS NULL OR LOWER(e.razaoSocial) LIKE LOWER(CONCAT('%', :razaoSocial, '%')))
         """)
     List<Contrato> buscar(@Param("ra") String ra, @Param("razaoSocial") String razaoSocial);
