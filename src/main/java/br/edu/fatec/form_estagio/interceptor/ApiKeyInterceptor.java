@@ -1,48 +1,46 @@
 package br.edu.fatec.form_estagio.interceptor;
 
-import java.util.Set;
-
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Set;
 
 @Component
 public class ApiKeyInterceptor implements HandlerInterceptor {
 
-	private static final String CABECALHO = "X-API-KEY";
+    private final Set<String> CHAVES_VALIDAS = Set.of(
+            "fatec123",
+            "estagio123"
+    );
 
-	private final Set<String> chavesValidas;
+    @Override
+    public boolean preHandle(HttpServletRequest request,
+                             HttpServletResponse response,
+                             Object handler) throws Exception {
 
-	public ApiKeyInterceptor(@Value("${app.api.keys}") Set<String> chavesValidas) {
-		this.chavesValidas = chavesValidas;
-	}
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
 
-	@Override
-	public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-			Object handler) throws Exception {
+        String path = request.getRequestURI();
+        System.out.println("Passando rota API: " + path);
 
-		
-		if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-			return true;
-		}
+        String apiKey = request.getHeader("X-API-KEY");
 
-		String apiKey = request.getHeader(CABECALHO);
+        if (apiKey == null || !isValidApiKey(apiKey)) {
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("X-API-KEY inválida ou ausente.");
+            return false;
+        }
 
-		if (apiKey == null || !chavesValidas.contains(apiKey)) {
-			log.warn("Acesso negado à rota {} {} (chave ausente ou inválida)",
-					request.getMethod(), request.getRequestURI());
-			response.setStatus(HttpStatus.UNAUTHORIZED.value());
-			response.setContentType("application/json;charset=UTF-8");
-			response.getWriter().write(
-					"{\"status\":401,\"erro\":\"Unauthorized\","
-					+ "\"mensagem\":\"Chave de API ausente ou inválida. Envie o cabeçalho X-API-KEY.\"}");
-			return false; 
-		}
-		return true;
-	}
+        return true;
+    }
+
+    private boolean isValidApiKey(String apiKey) {
+        return CHAVES_VALIDAS.contains(apiKey);
+    }
 }
