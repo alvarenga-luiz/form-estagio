@@ -13,18 +13,22 @@ import br.edu.fatec.form_estagio.repository.ContratoRepository;
 import br.edu.fatec.form_estagio.repository.EmpresaRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ContratoService {
 
-    // Um aluno só pode ter um contrato "em andamento" por vez
-    private static final List<StatusContrato> STATUS_VIGENTES = List.of(StatusContrato.EM_ANALISE, StatusContrato.ATIVO);
+    private static final List<StatusContrato> STATUS_VIGENTES =
+            List.of(StatusContrato.EM_ANALISE, StatusContrato.ATIVO);
 
     private final ContratoRepository contratoRepository;
     private final AlunoRepository alunoRepository;
@@ -40,8 +44,14 @@ public class ContratoService {
     }
 
     @Transactional(readOnly = true)
+    public Page<DadosListagemContrato> listarPaginado(Pageable pageable) {
+        return contratoRepository.findAll(pageable).map(DadosListagemContrato::new);
+    }
+
+    @Transactional(readOnly = true)
     public Contrato buscarPorId(Long id) {
-        return contratoRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Contrato não encontrado com ID: " + id));
+        return contratoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contrato não encontrado com ID: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -58,7 +68,10 @@ public class ContratoService {
         contrato.setAluno(resolverAluno(dados.idAluno()));
         contrato.setEmpresa(resolverEmpresa(dados.idEmpresa()));
         contrato.setStatus(StatusContrato.EM_ANALISE);
-        return contratoRepository.save(contrato);
+
+        Contrato salvo = contratoRepository.save(contrato);
+        log.info("Contrato criado (ID: {}) para o aluno ID: {}", salvo.getId(), dados.idAluno());
+        return salvo;
     }
 
     @Transactional
@@ -68,12 +81,16 @@ public class ContratoService {
         validarContratoVigenteUnico(existente.getAluno().getId(), dados.status(), existente.getId());
 
         contratoMapper.atualizar(dados, existente);
-        return contratoRepository.save(existente);
+        Contrato atualizado = contratoRepository.save(existente);
+        log.info("Contrato atualizado (ID: {}) com status: {}", atualizado.getId(), atualizado.getStatus());
+        return atualizado;
     }
 
     @Transactional
     public void deletar(Long id) {
-        contratoRepository.delete(buscarPorId(id));
+        Contrato contrato = buscarPorId(id);
+        contratoRepository.delete(contrato);
+        log.info("Contrato deletado com ID: {}", id);
     }
 
     private Aluno resolverAluno(Long alunoId) {
@@ -96,8 +113,9 @@ public class ContratoService {
         if (!STATUS_VIGENTES.contains(status)) {
             return;
         }
-        boolean duplicado = (contratoId == null) ? contratoRepository.existsByAlunoIdAndStatusIn(alunoId, STATUS_VIGENTES) : contratoRepository.existsByAlunoIdAndStatusInAndIdNot(alunoId, STATUS_VIGENTES, contratoId);
-
+        boolean duplicado = (contratoId == null)
+                ? contratoRepository.existsByAlunoIdAndStatusIn(alunoId, STATUS_VIGENTES)
+                : contratoRepository.existsByAlunoIdAndStatusInAndIdNot(alunoId, STATUS_VIGENTES, contratoId);
         if (duplicado) {
             throw new IllegalStateException("Este aluno já possui um contrato em análise ou ativo.");
         }
@@ -106,5 +124,4 @@ public class ContratoService {
     private String vazioParaNull(String valor) {
         return (valor == null || valor.isBlank()) ? null : valor.trim();
     }
-
 }
