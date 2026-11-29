@@ -52,7 +52,6 @@ public class EscolaApiController {
     @PostMapping
     @Operation(summary = "Criar uma nova escola")
     public ResponseEntity<DadosListagemEscola> criar(
-            @RequestHeader("X-API-KEY") String apiKey,
             @Valid @RequestBody DadosCadastroEscola dados) {
         Escola salva = escolaService.criar(dados);
         return ResponseEntity.status(HttpStatus.CREATED).body(new DadosListagemEscola(salva));

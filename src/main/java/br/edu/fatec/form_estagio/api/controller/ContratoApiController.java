@@ -53,7 +53,6 @@ public class ContratoApiController {
     @PostMapping
     @Operation(summary = "Criar um novo contrato")
     public ResponseEntity<DadosListagemContrato> criar(
-            @RequestHeader("X-API-KEY") String apiKey,
             @Valid @RequestBody DadosCadastroContrato dados) {
         Contrato salvo = contratoService.criar(dados);
         return ResponseEntity.status(HttpStatus.CREATED).body(new DadosListagemContrato(salvo));

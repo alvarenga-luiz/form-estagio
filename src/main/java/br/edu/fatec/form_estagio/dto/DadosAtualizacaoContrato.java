@@ -11,7 +11,6 @@ import java.time.LocalDate;
 // Sem aluno e empresa: o vínculo do contrato não muda; se estiver errado, apaga e cadastra outro
 public record DadosAtualizacaoContrato(
 
-        @NotNull
         Long id,
 
         @NotNull(message = "Informe a data de início")

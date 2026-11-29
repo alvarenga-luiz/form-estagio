@@ -52,7 +52,6 @@ public class EmpresaApiController {
     @PostMapping
     @Operation(summary = "Criar uma nova empresa")
     public ResponseEntity<DadosListagemEmpresa> criar(
-            @RequestHeader("X-API-KEY") String apiKey,
             @Valid @RequestBody DadosCadastroEmpresa dados) {
         Empresa salva = empresaService.criar(dados);
         return ResponseEntity.status(HttpStatus.CREATED).body(new DadosListagemEmpresa(salva));

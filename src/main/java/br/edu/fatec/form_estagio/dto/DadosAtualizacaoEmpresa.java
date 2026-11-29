@@ -2,11 +2,9 @@ package br.edu.fatec.form_estagio.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 public record DadosAtualizacaoEmpresa(
 
-        @NotNull
         Long id,
 
         @NotBlank(message = "Informe a razão social")
