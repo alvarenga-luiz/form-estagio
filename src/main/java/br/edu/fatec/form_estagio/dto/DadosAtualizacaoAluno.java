@@ -10,7 +10,6 @@ import java.time.LocalDate;
 
 public record DadosAtualizacaoAluno(
 
-        @NotNull
         Long id,
 
         @NotBlank(message = "Informe o RA")

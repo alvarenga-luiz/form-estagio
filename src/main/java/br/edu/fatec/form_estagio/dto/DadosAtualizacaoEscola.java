@@ -1,11 +1,9 @@
 package br.edu.fatec.form_estagio.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 public record DadosAtualizacaoEscola(
 
-        @NotNull
         Long id,
 
         @NotBlank(message = "Informe o nome da escola")
